@@ -1,0 +1,6 @@
+sectrace
+sectrace_tests
+test_data/
+data/
+*.tmp
+backups/
