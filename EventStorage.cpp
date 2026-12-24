@@ -133,11 +133,12 @@ int EventStorage::getNextId() const {
     }
     return nextId;
 }
-vector<Event> EventStorage::getAllEvents() 
-const {
+vector<Event> EventStorage::getAllEvents() const {
+    ensureFile();
+
     ifstream file(fileName, ios::binary);
 
-    if (! file) {
+    if (!file) {
         throw runtime_error("Failed to open event file.");
     }
 
@@ -152,6 +153,7 @@ const {
 
     return events;
 }
+
 
 void EventStorage::printAll(ostream& output) const {
     ifstream file(fileName, ios::binary);
