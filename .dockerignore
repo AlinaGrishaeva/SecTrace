@@ -1,0 +1,7 @@
+.git
+.gitignore
+sectrace
+*.o
+*.out
+build
+cmake-build-*

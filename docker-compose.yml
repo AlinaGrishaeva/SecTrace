@@ -1,0 +1,14 @@
+services:
+  sectrace:
+    build: .
+    image: sectrace:1.0
+    stdin_open: true
+    tty: true
+    environment:
+      DISPLAY: ${DISPLAY:-:0}
+    volumes:
+      - security_event_data:/app/data
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+
+volumes:
+  security_event_data:

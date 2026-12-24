@@ -55,8 +55,6 @@ string GUI::toUtf8(const String& value) const {
 void GUI::updateMessage(const string& value) {
     message = value;
     if (!value.empty() && window.isOpen()) {
-        // Сначала полностью обновляем основное окно с учётом текущего экрана.
-        // Это не позволяет показывать за сообщением старое содержимое другого экрана.
         draw();
         showMessageBox(value);
     }
@@ -80,8 +78,6 @@ void GUI::showMessageBox(const string& value, const string& title) {
         title.empty() ? (error ? "Ошибка" : "Готово") : title,
         Style::Default);
     dialog.setFramerateLimit(60);
-    // Сообщение располагается по центру окна SecTrace, а не всего рабочего стола.
-    // Основное окно при этом не перемещается.
     const Vector2i parentPosition = window.getPosition();
     const Vector2u parentSize = window.getSize();
     dialog.setPosition(Vector2i(
@@ -295,8 +291,6 @@ void GUI::setScreen(Screen screen) {
     currentScreen = screen;
     activeField = 0;
     textCaret = 0;
-    // Для ещё не созданного дочернего окна размер и положение
-    // задаются перед первым показом в createInterface().
     if (window.isOpen()) {
         resizeForScreen();
         window.requestFocus();
@@ -397,8 +391,6 @@ void GUI::drawInputField(const String& value, const string& hint,
 }
 
 void GUI::createInterface() {
-    // Создаём окно сразу с параметрами выбранного экрана.
-    // До первой отрисовки оно остаётся скрытым.
     resizeForScreen();
     window.setFramerateLimit(60);
     window.setActive(true);
@@ -415,8 +407,6 @@ void GUI::createInterface() {
     draw();
     window.setVisible(true);
 
-    // Некоторые оконные менеджеры переопределяют позицию скрытого окна
-    // при его первом показе. Повторно центрируем уже видимое окно.
     VideoMode desktopMode = VideoMode::getDesktopMode();
     Vector2u windowSize = window.getSize();
     window.setPosition(Vector2i(
@@ -513,8 +503,6 @@ void GUI::resizeForScreen() {
         title = "SecTrace — " + title;
     }
     if (!window.isOpen()) {
-        // Не создаём сначала маленькое окно главного меню для дочернего экрана.
-        // Окно создаётся сразу с конечным размером и скрывается до отрисовки.
         window.create(VideoMode(width, height), title, Style::Default);
         window.setVisible(false);
     } else {
@@ -610,7 +598,6 @@ void GUI::tryAuthorization(Auth& authorization) {
             repeatedPassword.clear();
             updateEvents();
             setScreen(Screen::Main);
-            // После регистрации сразу показываем главное окно без отдельного диалога.
             message.clear();
         } else {
             updateMessage(error);
@@ -2148,8 +2135,6 @@ void GUI::handleEvents(Auth& authorization) {
             if (accessGranted) inactivityClock.restart();
         }
         if (event.type == sf::Event::Closed) {
-            // Дополнительное окно закрывается сразу. Подтверждение нужно
-            // только при закрытии главного окна приложения.
             if (childWindow) {
                 window.close();
             } else if (showConfirmBox(
